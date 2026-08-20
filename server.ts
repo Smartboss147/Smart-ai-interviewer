@@ -13,8 +13,12 @@ async function startServer() {
   app.use(express.json());
 
   // Gemini client initialization
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    console.error("GEMINI_API_KEY is not set in environment variables.");
+  }
   const ai = new GoogleGenAI({
-    apiKey: process.env.GEMINI_API_KEY!,
+    apiKey: apiKey!,
     httpOptions: {
       headers: {
         "User-Agent": "aistudio-build",
@@ -28,6 +32,10 @@ async function startServer() {
     const maxRetries = 3;
     let attempt = 0;
 
+    if (!apiKey) {
+      return res.status(500).json({ error: "Gemini API Key is missing." });
+    }
+
     while (attempt < maxRetries) {
       try {
         const response = await ai.models.generateContent({
@@ -35,11 +43,11 @@ async function startServer() {
           contents: `Act as an expert interview coach. Provide a concise, professional answer suggestion for the following interview question: "${question}". Keep it brief and ready to be spoken.`,
         });
         return res.json({ suggestion: response.text });
-      } catch (error) {
+      } catch (error: any) {
         attempt++;
-        console.error(`Gemini API Error (attempt ${attempt}):`, error);
+        console.error(`Gemini API Error (attempt ${attempt}):`, error.message || error);
         if (attempt >= maxRetries) {
-          return res.status(500).json({ error: "Failed to generate suggestion after multiple attempts." });
+          return res.status(500).json({ error: `Failed to generate suggestion: ${error.message || 'Unknown error'}` });
         }
         // Wait a bit before retrying
         await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
