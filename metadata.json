@@ -1,0 +1,6 @@
+{
+  "name": "AI Interview Coach",
+  "description": "Real-time AI assistance for interview preparation.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
